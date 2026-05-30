@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panwe Astro - Main Dashboard</title>
+    <style>
+        :root {
+            --fire: #f97316;
+            --water: #3b82f6;
+            --earth: #10b981;
+            --air: #a855f7;
+            --amber: #fbbf24;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+        }
+
+        .toolbar {
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 10;
+        }
+
+        .lang-select {
+            background-color: #1e293b; color: #fbbf24; border: 1px solid #475569;
+            padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; outline: none;
+        }
+
+        /* Back Button လေးပါ ထည့်ပေးထားပါတယ် မူရင်း Home ကို ပြန်သွားချင်ရင် သုံးရအောင် */
+        .btn-back {
+            position: absolute; top: 0; left: 0; background: #1e293b; color: #cbd5e1;
+            padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; border: 1px solid #475569; font-weight: 600;
+        }
+
+        header { text-align: center; margin-bottom: 2rem; margin-top: 4rem; }
+        header h1 { font-size: 2.8rem; color: #fbbf24; margin: 0 0 0.5rem 0; text-shadow: 0 0 10px rgba(251, 191, 36, 0.2); }
+        header p { color: #94a3b8; margin: 0; font-size: 1.1rem; }
+
+        .finder-box {
+            background-color: #1e293b; border: 1px dashed #475569; padding: 1.5rem;
+            border-radius: 16px; margin-bottom: 2.5rem; text-align: center; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+        .finder-box h2 { margin-top: 0; font-size: 1.2rem; color: #fbbf24; margin-bottom: 1rem; }
+        .finder-controls { display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; }
+        .finder-select { background: #334155; color: white; border: 1px solid #475569; padding: 0.5rem 1rem; border-radius: 8px; outline: none; font-weight: 600; cursor: pointer; }
+        .btn-find { background-color: #fbbf24; color: #0f172a; border: none; padding: 0.5rem 1.5rem; border-radius: 8px; font-weight: bold; cursor: pointer; transition: transform 0.2s; }
+        .btn-find:hover { transform: scale(1.05); }
+
+        .filter-container { display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+        .filter-btn { background-color: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 0.6rem 1.4rem; border-radius: 9999px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.25s ease; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .filter-btn:hover { border-color: #fbbf24; color: white; }
+        .filter-btn.active { background-color: #fbbf24; color: #0f172a; border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.4); }
+
+        #zodiac-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+        @media (max-width: 768px) { #zodiac-container { grid-template-columns: 1fr; } }
+
+        .zodiac-card {
+            background-color: #1e293b; border-radius: 16px; padding: 1.8rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); border: 2px solid transparent;
+            display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .zodiac-card:hover { transform: translateY(-4px); }
+        .card-fire { border-color: var(--fire); box-shadow: 0 4px 15px rgba(249, 115, 22, 0.15); }
+        .card-water { border-color: var(--water); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.15); }
+        .card-earth { border-color: var(--earth); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15); }
+        .card-air { border-color: var(--air); box-shadow: 0 4px 15px rgba(168, 85, 247, 0.15); }
+        .card-fire:hover { border-color: #ff914d; box-shadow: 0 10px 20px rgba(249, 115, 22, 0.3); }
+        .card-water:hover { border-color: #60a5fa; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3); }
+        .card-earth:hover { border-color: #34d399; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3); }
+        .card-air:hover { border-color: #c084fc; box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3); }
+
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .symbol { font-size: 2.2rem; }
+        .tag-fire { background-color: rgba(249, 115, 22, 0.15); color: var(--fire); border: 1px solid rgba(249, 115, 22, 0.3); }
+        .tag-water { background-color: rgba(59, 130, 246, 0.15); color: var(--water); border: 1px solid rgba(59, 130, 246, 0.3); }
+        .tag-earth { background-color: rgba(16, 185, 129, 0.15); color: var(--earth); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .tag-air { background-color: rgba(168, 85, 247, 0.15); color: var(--air); border: 1px solid rgba(168, 85, 247, 0.3); }
+        .element { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; padding: 0.3rem 0.8rem; border-radius: 9999px; }
+        .name { font-size: 1.4rem; font-weight: bold; color: white; margin: 0; }
+        .data-range { font-size: 0.85rem; color: #fbbf24; margin: 0.25rem 0 1rem 0; font-weight: 500; }
+
+        .btn-see-more { background-color: #334155; color: #f8fafc; border: 1px solid #475569; padding: 0.5rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; margin-top: 1rem; align-self: flex-start; }
+        .btn-see-more:hover { background-color: #fbbf24; color: #0f172a; border-color: #fbbf24; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background-color: #1e293b; border: 1px solid #475569; padding: 2.5rem; border-radius: 20px; max-width: 500px; width: 90%; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); position: relative; text-align: center; animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .close-modal { position: absolute; top: 1rem; right: 1.2rem; font-size: 1.5rem; color: #94a3b8; cursor: pointer; }
+        .close-modal:hover { color: #fbbf24; }
+        .modal-symbol { font-size: 4rem; margin-bottom: 0.5rem; }
+        .modal-name { font-size: 2.2rem; color: white; margin: 0; }
+        .modal-element { margin: 0.5rem 0 1rem 0; }
+        .modal-desc { color: #e2e8f0; font-size: 1.05rem; line-height: 1.7; text-align: justify; background: #0f172a; padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; margin-top: 1rem; }
+
+        /* ရိုးရိုး See More ခလုတ်နေရာမှာ အစားထိုးမည့် ခလုတ်ဆန်း */
+        .btn-reveal-self {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            padding: 0.7rem 1.4rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 1.2rem;
+            align-self: fill; /* ကတ်ပြားအပြည့် နေရာယူရန် */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-transform: uppercase;
+        }
+
+        .btn-reveal-self:hover {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #0f172a;
+            border-color: #fbbf24;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+        }
+
+        /* Modal ထဲက Strength နဲ့ Weakness ကို ခွဲခြားပြသရန် CSS */
+        .trait-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: left;
+        }
+        .trait-strength {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid #10b981;
+        }
+        .trait-weakness {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+            margin-top: 0.75rem;
+        }
+        .trait-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+        .trait-title.st { color: #10b981; }
+        .trait-title.wk { color: #ef4444; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <a href="/" id="btn-back" class="btn-back">← Home</a>
+
+    <div class="toolbar">
+        <select id="lang-select" class="lang-select" onchange="changeLanguage()">
+            <option value="en">English</option>
+            <option value="mm">Myanmar</option>
+        </select>
+    </div>
+
+    <header>
+        <h1 id="main-title">✨ PanweAstro ✨</h1>
+        <p id="main-subtitle">Find your zodiac sign, element, and personality</p>
+    </header>
+
+    <div class="finder-box">
+        <h2 id="finder-title">Find Your Zodiac Sign</h2>
+        <div class="finder-controls">
+            <select id="birth-month" class="finder-select">
+                <option value="1">January</option><option value="2">February</option>
+                <option value="3">March</option><option value="4">April</option>
+                <option value="5">May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option>
+                <option value="9">September</option><option value="10">October</option>
+                <option value="11">November</option><option value="12">December</option>
+            </select>
+            <select id="birth-day" class="finder-select"></select>
+            <button id="find-btn" class="btn-find" onclick="matchZodiac()">Check Now</button>
+        </div>
+    </div>
+
+    <div class="filter-container">
+        <button class="filter-btn active" id="filter-all" onclick="filterElement('All')">All</button>
+        <button class="filter-btn" id="filter-earth" onclick="filterElement('Earth')">✨ Earth</button>
+        <button class="filter-btn" id="filter-water" onclick="filterElement('Water')">💧 Water</button>
+        <button class="filter-btn" id="filter-air" onclick="filterElement('Air')">💨 Air</button>
+        <button class="filter-btn" id="filter-fire" onclick="filterElement('Fire')">🔥 Fire</button>
+    </div>
+
+    <div id="zodiac-container">
+        <p style="text-align: center; grid-column: span 2; color: #94a3b8;">Loading zodiac secrets...</p>
+    </div>
+</div>
+
+<div id="astro-modal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="close-modal" onclick="document.getElementById('astro-modal').style.display='none'">&times;</span>
+        <div id="modal-body"></div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:8080/api/astro';
+    let rawZodiacData = [];
+    let currentLang = localStorage.getItem('astro_lang') || 'en'; // 🌟 Home Page က ရွေးခဲ့တဲ့ Language ကို လှမ်းယူမယ်
+    let currentElementFilter = 'All';
+
+    async function loadAstroData() {
+        const daySelect = document.getElementById('birth-day');
+        for(let i=1; i<=31; i++) { daySelect.innerHTML += `<option value="${i}">${i}</option>`; }
+
+        try {
+            const response = await fetch(API_URL);
+            rawZodiacData = await response.json();
+            renderPage();
+        } catch (error) {
+            console.error("Error loading data:", error);
+            document.getElementById('zodiac-container').innerHTML = `<p style="grid-column: span 2; color: #ef4444; text-align: center;">Failed to sync with Astro Server.</p>`;
+        }
+    }
+
+    function renderPage() {
+        document.getElementById('lang-select').value = currentLang;
+
+        // ဘာသာစကား အလိုက် Static စာသားများ ပြောင်းလဲခြင်း
+        if (currentLang === 'mm') {
+            document.getElementById('btn-back').innerText = "← ပင်မစာမျက်နှာ";
+            document.getElementById('main-title').innerText = "✨ PanweAstro ✨";
+            document.getElementById('main-subtitle').innerText = "သင်၏ ရာသီခွင်၊ ဓါတ်သဘာဝနှင့် စိတ်နေသဘောထားကို ရှာဖွေလိုက်ပါ";
+            document.getElementById('finder-title').innerText = "သင်၏ ရာသီခွင်ကို ရှာဖွေပါ";
+            document.getElementById('find-btn').innerText = "တွက်မည်";
+            document.getElementById('filter-all').innerText = "အားလုံး";
+            document.getElementById('filter-earth').innerText = "✨ မြေဓါတ်";
+            document.getElementById('filter-water').innerText = "💧 ရေဓါတ်";
+            document.getElementById('filter-air').innerText = "💨 လေဓါတ်";
+            document.getElementById('filter-fire').innerText = "🔥 မီးဓါတ်";
+        } else {
+            document.getElementById('btn-back').innerText = "← Home";
+            document.getElementById('main-title').innerText = "✨ Panwe Astro ✨";
+            document.getElementById('main-subtitle').innerText = "Find your zodiac sign, element, and personality";
+            document.getElementById('finder-title').innerText = "Find Your Zodiac Sign";
+            document.getElementById('find-btn').innerText = "Check Now";
+            document.getElementById('filter-all').innerText = "All";
+            document.getElementById('filter-earth').innerText = "✨ Earth";
+            document.getElementById('filter-water').innerText = "💧 Water";
+            document.getElementById('filter-air').innerText = "💨 Air";
+            document.getElementById('filter-fire').innerText = "Fire";
+        }
+
+        const container = document.getElementById('zodiac-container');
+        container.innerHTML = '';
+
+        const filteredData = currentElementFilter === 'All' ? rawZodiacData : rawZodiacData.filter(astro => astro.element.toLowerCase() === currentElementFilter.toLowerCase());
+
+        if (filteredData.length === 0) {
+            container.innerHTML = `<p style="grid-column: span 2; color: #94a3b8; text-align: center;">No zodiac signs found.</p>`;
+            return;
+        }
+
+        filteredData.forEach(astro => {
+            const card = document.createElement('div');
+            const elType = astro.element.toLowerCase();
+            card.className = `zodiac-card card-${elType}`;
+
+            const displayName = currentLang === 'mm' ? astro.nameMm : astro.name;
+            const displayElement = currentLang === 'mm' ? astro.elementMm : astro.element;
+
+            // 🌟 ဘရိုပြောတဲ့ ဆွဲဆောင်မှုရှိမည့် ခလုတ်စာသား အသစ်လေး
+            const btnText = currentLang === 'mm' ? "ကိုယ့်ကိုယ်ကိုယ် ဖော်ထုတ်မည် ✨" : "Reveal Your Real Self ✨";
+            const shortTitle = currentLang === 'mm' ? astro.titleMm : astro.title;
+
+            card.innerHTML = `
+                <div>
+                    <div class="card-header">
+                        <span class="symbol">${astro.symbol}</span>
+                        <span class="element tag-${elType}">${displayElement}</span>
+                    </div>
+                    <h3 class="name">${displayName}</h3>
+                    <p style="color: #64748b; font-size: 0.9rem; margin: 0 0 0.5rem 0;">(${shortTitle})</p>
+                    <p class="data-range">${astro.dataRange}</p>
+                </div>
+                <button class="btn-reveal-self" onclick="showDetail(${astro.id})">${btnText}</button>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function matchZodiac() {
+        const m = parseInt(document.getElementById('birth-month').value);
+        const d = parseInt(document.getElementById('birth-day').value);
+        let matchId = 1;
+        if ((m == 3 && d >= 21) || (m == 4 && d <= 19)) matchId = 1;
+        else if ((m == 4 && d >= 20) || (m == 5 && d <= 20)) matchId = 2;
+        else if ((m == 5 && d >= 21) || (m == 6 && d <= 20)) matchId = 3;
+        else if ((m == 6 && d >= 21) || (m == 7 && d <= 22)) matchId = 4;
+        else if ((m == 7 && d >= 23) || (m == 8 && d <= 22)) matchId = 5;
+        else if ((m == 8 && d >= 23) || (m == 9 && d <= 22)) matchId = 6;
+        else if ((m == 9 && d >= 23) || (m == 10 && d <= 22)) matchId = 7;
+        else if ((m == 10 && d >= 23) || (m == 11 && d <= 21)) matchId = 8;
+        else if ((m == 11 && d >= 22) || (m == 12 && d <= 21)) matchId = 9;
+        else if ((m == 12 && d >= 22) || (m == 1 && d <= 19)) matchId = 10;
+        else if ((m == 1 && d >= 20) || (m == 2 && d <= 18)) matchId = 11;
+        else matchId = 12;
+        showDetail(matchId);
+    }
+
+    function filterElement(elementName) {
+        currentElementFilter = elementName;
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        renderPage();
+    }
+
+    function changeLanguage() {
+        currentLang = document.getElementById('lang-select').value;
+        localStorage.setItem('astro_lang', currentLang); // သိမ်းထားမယ်
+        renderPage();
+    }
+
+    function showDetail(id) {
+        const astro = rawZodiacData.find(item => item.id === id);
+        if (!astro) return;
+
+        const displayName = currentLang === 'mm' ? astro.nameMm : astro.name;
+        const displayElement = currentLang === 'mm' ? astro.elementMm : astro.element;
+
+        // 🌟 ဒေတာဘေ့စ်ထဲက ခွဲထုတ်မည့် Strength နှင့် Weakness တန်ဖိုးများ
+        const stTitle = currentLang === 'mm' ? "💪 အားသာချက် (Strength):" : "💪 Strength:";
+        const wkWording = currentLang === 'mm' ? "⚠️ သတိမမူမိသော အားနည်းချက် (Blind Spot):" : "⚠️ Weakness (Blind Spot):";
+
+        const displayStrength = currentLang === 'mm' ? astro.strengthMm : astro.strength;
+        const displayWeakness = currentLang === 'mm' ? astro.weaknessMm : astro.weakness;
+
+        const modalBody = document.getElementById('modal-body');
+        modalBody.innerHTML = `
+            <div class="modal-symbol">${astro.symbol}</div>
+            <h2 class="modal-name">${displayName}</h2>
+            <div class="modal-element"><span class="element tag-${astro.element.toLowerCase()}">${displayElement}</span></div>
+            <p style="color: #fbbf24; font-weight: 500; margin-bottom: 1rem;">${astro.dataRange}</p>
+
+            <div class="trait-box trait-strength">
+                <div class="trait-title st">${stTitle}</div>
+                <div style="color: #e2e8f0; font-size: 0.95rem; line-height: 1.6;">${displayStrength}</div>
+            </div>
+
+            <div class="trait-box trait-weakness">
+                <div class="trait-title wk">${wkWording}</div>
+                <div style="color: #e2e8f0; font-size: 0.95rem; line-height: 1.6;">${displayWeakness}</div>
+            </div>
+        `;
+        document.getElementById('astro-modal').style.display = 'flex';
+    }
+
+    function closeModal(e) { if(e.target.id === 'astro-modal') document.getElementById('astro-modal').style.display = 'none'; }
+    window.onload = loadAstroData;
+</script>
+</body>
+</html>

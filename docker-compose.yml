@@ -1,0 +1,23 @@
+services:
+  db:
+    container_name: postgres-panweastro
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: panweastro
+      POSTGRES_PASSWORD: panwe3astro
+      POSTGRES_DB: panweastro
+#     PGDATA: /data/postgres
+    volumes:
+      - db:/data/postgres
+    ports:
+      - "5333:5432"
+    networks:
+      - db
+    restart: unless-stopped
+
+networks:
+  db:
+    driver: bridge
+
+volumes:
+  db:
